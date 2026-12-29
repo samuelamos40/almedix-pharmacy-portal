@@ -114,7 +114,8 @@ export interface OrderItem {
 
 export type OrderStatus = 'Pending' | 'Awaiting Payment' | 'Dispensed' | 'Out for Delivery' | 'Delivered' | 'Cancelled';
 export type PaymentStatus = 'Paid' | 'Pending Cash on Delivery' | 'Pending Bank Transfer';
-export type PaymentMethod = 'Debit Card' | 'Direct Bank Transfer' | 'Cash on Delivery' | 'HMO Insurance';
+export type PaymentMethod = 'Debit Card' | 'Direct Bank Transfer' | 'Cash on Delivery' | 'HMO Insurance' | 'POS Machine' | 'Cash';
+export type SalesChannel = 'online' | 'in_store';
 
 export interface Order {
   id: string;
@@ -128,6 +129,9 @@ export interface Order {
   orderStatus: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: PaymentMethod;
+  salesChannel?: SalesChannel;
+  soldByName?: string;
+  posReference?: string;
   items: OrderItem[];
   subtotal: number;
   deliveryFee: number;

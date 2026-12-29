@@ -69,6 +69,9 @@ interface PharmacyContextType {
   updateOrderStatus: (orderId: string, status: OrderStatus, paymentStatus?: PaymentStatus) => Promise<void>;
   deleteOrder: (orderId: string) => Promise<void>;
   quotePrescriptionOrder: (orderId: string, newItems: any[], subtotal: number, deliveryFee: number, totalAmount: number, notes?: string) => Promise<void>;
+  offlinePosQueueCount: number;
+  isSyncingOfflinePos: boolean;
+  syncOfflinePosQueue: () => Promise<number>;
 
   // Consultation Actions
   bookConsultation: (consultation: Omit<Consultation, 'id' | 'referenceNumber' | 'createdAt' | 'status'>) => Promise<Consultation>;
@@ -96,10 +99,31 @@ interface PharmacyContextType {
   deleteSupplierInvoice: (invoiceId: string) => Promise<void>;
 }
 
+const OFFLINE_POS_QUEUE_KEY = 'almedix_offline_pos_queue';
+
+const readOfflinePosQueue = (): Order[] => {
+  try {
+    const raw = localStorage.getItem(OFFLINE_POS_QUEUE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeOfflinePosQueue = (queue: Order[]) => {
+  try {
+    localStorage.setItem(OFFLINE_POS_QUEUE_KEY, JSON.stringify(queue));
+  } catch (err) {
+    console.error('Failed to persist offline POS queue:', err);
+  }
+};
+
 const PharmacyContext = createContext<PharmacyContextType | undefined>(undefined);
 
 export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const queryClient = useQueryClient();
+  const [offlinePosQueue, setOfflinePosQueue] = useState<Order[]>(() => readOfflinePosQueue());
+  const [isSyncingOfflinePos, setIsSyncingOfflinePos] = useState(false);
 
   // Queries
   const { data: suppliers = [], isLoading: isLoadingSuppliers } = useQuery({
@@ -142,8 +166,23 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         c.id = c.orderId;
         c.items = c.orderLineItems || [];
 
-        // Recover prescription status and notes piggybacked in delivery_address
+        // Recover prescription status, notes, and POS channel metadata if piggybacked in delivery_address
         if (c.deliveryAddress) {
+          if (c.deliveryAddress.includes('|||POS_REF:')) {
+            const parts = c.deliveryAddress.split('|||POS_REF:');
+            c.deliveryAddress = parts[0];
+            c.posReference = parts[1];
+          }
+          if (c.deliveryAddress.includes('|||STAFF:')) {
+            const parts = c.deliveryAddress.split('|||STAFF:');
+            c.deliveryAddress = parts[0];
+            c.soldByName = parts[1];
+          }
+          if (c.deliveryAddress.includes('|||CHANNEL:')) {
+            const parts = c.deliveryAddress.split('|||CHANNEL:');
+            c.deliveryAddress = parts[0];
+            c.salesChannel = parts[1] as any;
+          }
           if (c.deliveryAddress.includes('|||RX:true')) {
             c.prescriptionUploaded = true;
             c.deliveryAddress = c.deliveryAddress.replace('|||RX:true', '');
@@ -153,6 +192,9 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             c.deliveryAddress = parts[0];
             c.notes = parts[1];
           }
+        }
+        if (!c.salesChannel) {
+          c.salesChannel = 'online';
         }
 
         // If it's a prescription but has no valid items (due to FK constraints), inject a placeholder item
@@ -306,51 +348,51 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const cartTotal = cart.reduce((sum, item) => sum + item.drug.sellingPrice * item.quantity, 0);
   const cartItemCount = cart.reduce((sum, item) => sum + item.quantity, 0);
 
-  // Real Database Orders
-  const placeOrder = async (orderData: Omit<Order, 'id' | 'orderNumber' | 'orderDate' | 'trackingNumber'>): Promise<Order> => {
-    const timestamp = Date.now();
-    const orderId = `ord-${timestamp}`;
-    const orderNumber = `ALM-${Math.floor(100000 + Math.random() * 900000)}`;
-    const trackingNumber = `TRK-ALM-${Math.floor(1000 + Math.random() * 9000)}`;
-    const orderDate = new Date().toISOString();
-
-    const newOrder: Order = {
-      ...orderData,
-      id: orderId,
-      orderNumber,
-      orderDate,
-      trackingNumber,
-    };
-
+  const persistOrderToSupabase = async (newOrder: Order): Promise<{ ok: boolean; networkError?: boolean; errorMessage?: string }> => {
     const snakeOrder = toSnake(newOrder);
-    snakeOrder.order_id = orderId;
+    snakeOrder.order_id = newOrder.id;
     delete snakeOrder.id;
     delete snakeOrder.items;
-    
+
     // Remove fields not in Supabase schema
     delete snakeOrder.prescription_uploaded;
     delete snakeOrder.prescription_file_name;
     delete snakeOrder.prescription_notes;
     delete snakeOrder.notes;
 
-    // Piggyback notes and prescription status if present
-    if (newOrder.notes || newOrder.prescriptionUploaded) {
-      const rxFlag = newOrder.prescriptionUploaded ? '|||RX:true' : '';
-      const notesStr = newOrder.notes ? `|||QUOTE_NOTES:${newOrder.notes}` : '';
-      snakeOrder.delivery_address = `${snakeOrder.delivery_address || ''}${rxFlag}${notesStr}`;
+    const baseAddress = snakeOrder.delivery_address || '';
+    const rxFlag = newOrder.prescriptionUploaded ? '|||RX:true' : '';
+    const notesStr = newOrder.notes ? `|||QUOTE_NOTES:${newOrder.notes}` : '';
+    snakeOrder.delivery_address = `${baseAddress}${rxFlag}${notesStr}`;
+
+    let { error: orderError } = await supabase.from('orders').insert([snakeOrder]);
+
+    // If the optional POS columns haven't been added to Supabase yet, fall back to piggybacking them in delivery_address
+    if (orderError && /column|schema cache/i.test(orderError.message || '')) {
+      const fallbackOrder = { ...snakeOrder };
+      delete fallbackOrder.sales_channel;
+      delete fallbackOrder.sold_by_name;
+      delete fallbackOrder.pos_reference;
+
+      const channelTag = newOrder.salesChannel ? `|||CHANNEL:${newOrder.salesChannel}` : '';
+      const staffTag = newOrder.soldByName ? `|||STAFF:${newOrder.soldByName}` : '';
+      const posRefTag = newOrder.posReference ? `|||POS_REF:${newOrder.posReference}` : '';
+      fallbackOrder.delivery_address = `${snakeOrder.delivery_address}${channelTag}${staffTag}${posRefTag}`;
+
+      const retry = await supabase.from('orders').insert([fallbackOrder]);
+      orderError = retry.error;
     }
 
-    const { error: orderError } = await supabase.from('orders').insert([snakeOrder]);
     if (orderError) {
-      console.error("Order Insert Error:", orderError);
-      alert(`Failed to save order: ${orderError.message}`);
-      return newOrder;
+      const msg = orderError.message || '';
+      const isNetwork = /failed to fetch|network|offline|load failed/i.test(msg);
+      return { ok: false, networkError: isNetwork, errorMessage: msg };
     }
 
     const validItems = newOrder.items.filter(item => !item.drugId.startsWith('rx-'));
     const lineItems = validItems.map((item, idx) => ({
-      line_item_id: `${orderId}-item-${idx}`,
-      order_id: orderId,
+      line_item_id: `${newOrder.id}-item-${idx}`,
+      order_id: newOrder.id,
       drug_id: item.drugId,
       drug_name: item.drugName,
       quantity: item.quantity,
@@ -365,17 +407,100 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       }
     }
 
-    // Deduct stock in Supabase
+    // Deduct stock in Supabase using fresh server stock when available
     for (const item of newOrder.items) {
-      const drug = drugs.find(d => d.id === item.drugId);
-      if (drug) {
-        const newStock = Math.max(0, drug.stockLevel - item.quantity);
+      const { data: freshDrug } = await supabase
+        .from('drugs')
+        .select('stock_level')
+        .eq('drug_id', item.drugId)
+        .single();
+      const localDrug = drugs.find(d => d.id === item.drugId);
+      const currentStock = freshDrug?.stock_level ?? localDrug?.stockLevel;
+      if (typeof currentStock === 'number') {
+        const newStock = Math.max(0, currentStock - item.quantity);
         await supabase.from('drugs').update({ stock_level: newStock }).eq('drug_id', item.drugId);
       }
     }
 
-    clearCart();
-    await queryClient.invalidateQueries(); // refresh
+    return { ok: true };
+  };
+
+  const syncOfflinePosQueue = async (): Promise<number> => {
+    const current = readOfflinePosQueue();
+    if (current.length === 0 || !navigator.onLine) return 0;
+
+    setIsSyncingOfflinePos(true);
+    let syncedCount = 0;
+    const remaining: Order[] = [];
+
+    for (const queuedOrder of current) {
+      const res = await persistOrderToSupabase(queuedOrder);
+      if (res.ok) {
+        syncedCount += 1;
+      } else {
+        remaining.push(queuedOrder);
+      }
+    }
+
+    writeOfflinePosQueue(remaining);
+    setOfflinePosQueue(remaining);
+    setIsSyncingOfflinePos(false);
+
+    if (syncedCount > 0) {
+      await queryClient.invalidateQueries();
+    }
+    return syncedCount;
+  };
+
+  useEffect(() => {
+    const handleOnline = () => {
+      syncOfflinePosQueue();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
+
+  // Real Database Orders
+  const placeOrder = async (orderData: Omit<Order, 'id' | 'orderNumber' | 'orderDate' | 'trackingNumber'>): Promise<Order> => {
+    const timestamp = Date.now();
+    const orderId = `ord-${timestamp}`;
+    const orderNumber = `${orderData.salesChannel === 'in_store' ? 'POS' : 'ALM'}-${Math.floor(100000 + Math.random() * 900000)}`;
+    const trackingNumber = `TRK-ALM-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderDate = new Date().toISOString();
+
+    const newOrder: Order = {
+      ...orderData,
+      salesChannel: orderData.salesChannel || 'online',
+      id: orderId,
+      orderNumber,
+      orderDate,
+      trackingNumber,
+    };
+
+    if (newOrder.salesChannel === 'in_store' && !navigator.onLine) {
+      const updatedQueue = [...readOfflinePosQueue(), newOrder];
+      writeOfflinePosQueue(updatedQueue);
+      setOfflinePosQueue(updatedQueue);
+      return newOrder;
+    }
+
+    const result = await persistOrderToSupabase(newOrder);
+    if (!result.ok) {
+      if (newOrder.salesChannel === 'in_store' && result.networkError) {
+        const updatedQueue = [...readOfflinePosQueue(), newOrder];
+        writeOfflinePosQueue(updatedQueue);
+        setOfflinePosQueue(updatedQueue);
+        return newOrder;
+      }
+      console.error("Order Insert Error:", result.errorMessage);
+      alert(`Failed to save order: ${result.errorMessage}`);
+      return newOrder;
+    }
+
+    if (newOrder.salesChannel !== 'in_store') {
+      clearCart();
+    }
+    await queryClient.invalidateQueries();
     return newOrder;
   };
 
@@ -674,6 +799,9 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         updateOrderStatus,
         deleteOrder,
         quotePrescriptionOrder,
+        offlinePosQueueCount: offlinePosQueue.length,
+        isSyncingOfflinePos,
+        syncOfflinePosQueue,
         bookConsultation,
         updateConsultationStatus,
         consultationConfigs,

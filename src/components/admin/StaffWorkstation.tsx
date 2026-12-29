@@ -22,9 +22,11 @@ import { ConsultationsManagement } from './ConsultationsManagement';
 import { NewDrugModal } from './NewDrugModal';
 import { NewInvoiceModal } from './NewInvoiceModal';
 import { StaffManagement } from './StaffManagement';
+import { WalkInPos } from './WalkInPos';
 
 export type WorkstationTab = 
   | 'overview' 
+  | 'pos'
   | 'inventory' 
   | 'suppliers' 
   | 'orders' 
@@ -39,7 +41,7 @@ export const StaffWorkstation: React.FC<StaffWorkstationProps> = ({
   onExitToStore,
 }) => {
   const { user, logout } = useAuth();
-  const { invoices, drugs } = usePharmacy();
+  const { invoices, drugs, offlinePosQueueCount } = usePharmacy();
   const [activeTab, setActiveTab] = useState<WorkstationTab>('overview');
 
   const [isNewDrugOpen, setIsNewDrugOpen] = useState(false);
@@ -107,6 +109,25 @@ export const StaffWorkstation: React.FC<StaffWorkstationProps> = ({
             <Layers className="w-3.5 h-3.5" />
             <span>Overview</span>
           </button>
+
+          {(user?.role === 'admin' || user?.role === 'pharmacist') && (
+            <button
+              onClick={() => setActiveTab('pos')}
+              className={`px-3 py-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
+                activeTab === 'pos'
+                  ? 'bg-slate-100 text-blue-950 font-bold'
+                  : 'text-emerald-300 hover:text-white hover:bg-blue-900 font-bold'
+              }`}
+            >
+              <CreditCard className="w-3.5 h-3.5" />
+              <span>Walk-In POS</span>
+              {offlinePosQueueCount > 0 && (
+                <span className="px-1.5 py-0.2 bg-amber-500 text-white rounded text-[10px] font-bold">
+                  {offlinePosQueueCount} Pending
+                </span>
+              )}
+            </button>
+          )}
 
           {(user?.role === 'admin' || user?.role === 'pharmacist') && (
             <button
@@ -203,6 +224,10 @@ export const StaffWorkstation: React.FC<StaffWorkstationProps> = ({
             onOpenNewDrugModal={() => setIsNewDrugOpen(true)}
             onOpenNewInvoiceModal={() => setIsNewInvoiceOpen(true)}
           />
+        )}
+
+        {activeTab === 'pos' && (
+          <WalkInPos />
         )}
 
         {activeTab === 'inventory' && (

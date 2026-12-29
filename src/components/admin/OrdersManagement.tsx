@@ -167,7 +167,16 @@ export const OrdersManagement: React.FC<{ userRole?: string }> = ({ userRole }) 
                   <tr key={order.id} className="hover:bg-blue-50/20 transition-colors">
                     <td className="py-3 px-4">
                       <span className="font-mono font-bold text-blue-950 block">{order.orderNumber}</span>
-                      <span className="text-[10px] font-mono text-slate-400">{order.orderDate}</span>
+                      <span
+                        className={`inline-block mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                          order.salesChannel === 'in_store'
+                            ? 'bg-emerald-100 text-emerald-800'
+                            : 'bg-blue-100 text-blue-800'
+                        }`}
+                      >
+                        {order.salesChannel === 'in_store' ? 'In-Store POS' : 'Online'}
+                      </span>
+                      <span className="text-[10px] font-mono text-slate-400 block mt-0.5">{order.orderDate}</span>
                     </td>
 
                     <td className="py-3 px-3">
