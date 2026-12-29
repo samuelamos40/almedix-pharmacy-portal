@@ -74,8 +74,8 @@ export const PrescriptionsPage: React.FC<PrescriptionsPageProps> = ({
       deliveryAddress: deliveryAddress.trim() || 'Address to be confirmed via phone dispatch',
       deliveryCity: deliveryCity,
       orderStatus: 'Pending',
-      paymentStatus: 'Pending Cash on Delivery',
-      paymentMethod: 'Cash on Delivery',
+      paymentStatus: 'Pending Bank Transfer',
+      paymentMethod: 'Debit Card',
       items: [
         {
           drugId: `rx-${Date.now()}`,

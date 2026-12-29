@@ -180,8 +180,8 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
         customerEmail: user.email,
         deliveryAddress: user.address || 'Address on file',
         deliveryCity: 'Lagos',
-        orderStatus: directPaymentMethod === 'Cash on Delivery' ? 'Pending' : 'Awaiting Payment',
-        paymentStatus: 'Pending',
+        orderStatus: 'Awaiting Payment',
+        paymentStatus: 'Pending Bank Transfer',
         paymentMethod: directPaymentMethod,
         items: [
           {
@@ -205,12 +205,7 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
       setDirectOrderNotes('');
       setActiveTab('orders');
       
-      if (directPaymentMethod !== 'Cash on Delivery') {
-        setPayingOrder(newOrder);
-      } else {
-        setOrderNotification(`Success! Order #${newOrder.orderNumber} placed.`);
-        setTimeout(() => setOrderNotification(''), 4000);
-      }
+      setPayingOrder(newOrder);
     } catch (err: any) {
       setIsSubmittingDirectOrder(false);
       alert('Failed to place order: ' + err.message);
@@ -282,8 +277,8 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
         deliveryAddress: user.address || 'Address on file',
         deliveryCity: 'Lagos',
         orderStatus: 'Pending',
-        paymentStatus: 'Pending Cash on Delivery',
-        paymentMethod: 'Cash on Delivery',
+        paymentStatus: 'Pending Bank Transfer',
+        paymentMethod: 'Debit Card',
         items: [
           {
             drugId: `rx-${Date.now()}`,
@@ -1201,9 +1196,8 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
                   onChange={(e) => setDirectPaymentMethod(e.target.value as any)}
                   className="w-full px-3 py-2 border border-slate-300 rounded-lg outline-none bg-white text-xs"
                 >
-                  <option value="Direct Bank Transfer">Direct Bank Transfer</option>
+                  <option value="Direct Bank Transfer">Direct Bank Transfer (Paystack)</option>
                   <option value="Debit Card">Debit Card (Mastercard / Visa / Verve)</option>
-                  <option value="Cash on Delivery">Cash on Delivery</option>
                 </select>
               </div>
 

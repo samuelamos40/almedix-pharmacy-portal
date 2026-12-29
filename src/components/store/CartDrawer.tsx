@@ -71,7 +71,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       return;
     }
 
-    if (paymentMethod !== 'Cash on Delivery' && !isPaid) {
+    if (!isPaid) {
       initializePayment({
         onSuccess: () => {
           handlePlaceOrder(undefined, true);
@@ -101,7 +101,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       deliveryAddress,
       deliveryCity,
       orderStatus: 'Pending',
-      paymentStatus: (paymentMethod === 'Cash on Delivery' || !isPaid) ? 'Pending Cash on Delivery' : 'Paid',
+      paymentStatus: 'Paid',
       paymentMethod,
       items: orderItems,
       subtotal: cartTotal,
@@ -294,10 +294,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               <label className="block font-semibold text-slate-700 mb-1.5">Payment Method *</label>
               <div className="space-y-1.5">
                 {[
-                  { id: 'Direct Bank Transfer', label: 'Direct Bank Transfer (Instant Confirmation)', sub: 'Pay to Almedix Pharmacy Zenith Bank: 101-238-4792' },
-                  { id: 'Debit Card', label: 'Debit Card (Paystack / Flutterwave Secured)', sub: 'Instant card processing' },
-                  { id: 'Cash on Delivery', label: 'Pay on Delivery (Cash or POS with Rider)', sub: 'Available within Lagos State' },
-                  { id: 'HMO Insurance', label: 'Health Insurance (HMO Direct Billing)', sub: 'Subject to policy verification' }
+                  { id: 'Debit Card', label: 'Debit Card (Paystack Secured)', sub: 'Instant card payment before dispatch' },
+                  { id: 'Direct Bank Transfer', label: 'Bank Transfer / USSD (Paystack Secured)', sub: 'Instant online transfer confirmation before dispatch' }
                 ].map(method => (
                   <label
                     key={method.id}
