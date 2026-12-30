@@ -36,6 +36,21 @@ function MainAppContent() {
   const currentPath = location.pathname.substring(1);
   const currentPage = (currentPath || 'home') as PublicPage;
 
+  // Dynamic SEO page titles per route
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/': 'Al-Medix Pharmacy & Healthcare | 24/7 Licensed Pharmacy in Bida, Nigeria',
+      '/shop': 'Pharmacy Catalog | Al-Medix Pharmacy & Healthcare',
+      '/consultations': 'Doctor Consultation & Telehealth | Al-Medix Pharmacy',
+      '/prescriptions': 'Upload Prescription | Al-Medix Pharmacy',
+      '/about': 'About Us & Bida Dispensary | Al-Medix and Sons LTD',
+      '/track': 'Track Your Order | Al-Medix Pharmacy',
+      '/account': 'Patient Portal | Al-Medix Pharmacy',
+      '/admin': 'Staff Workstation | Al-Medix Pharmacy',
+    };
+    document.title = titles[location.pathname] || 'Al-Medix Pharmacy & Healthcare';
+  }, [location.pathname]);
+
   // Adapter function for legacy components
   const setCurrentPage = (page: PublicPage) => {
     if (page === 'home') navigate('/');
