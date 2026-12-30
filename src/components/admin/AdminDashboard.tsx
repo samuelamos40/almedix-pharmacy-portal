@@ -359,76 +359,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Main Counter & Retail */}
-          <div className="rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="h-28 overflow-hidden bg-blue-100 relative">
-                <img
-                  src={ASSETS.clientStoreWide}
-                  alt="Al-Medix Bida HQ Main Dispensary"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                  Main Dispensary
-                </span>
-              </div>
-              <div className="p-3 text-xs space-y-1">
-                <p className="font-bold text-slate-900">Poly Junction, Bida HQ</p>
-                <p className="text-[11px] text-slate-500">Walk-In POS, Retail &amp; Consultation</p>
-              </div>
-            </div>
-            <div className="p-3 pt-0 flex justify-between items-center text-[11px] border-t border-slate-100 mt-2">
-              <span className="text-emerald-600 font-semibold">● Active (Open 24/7)</span>
-              <span className="font-mono text-slate-500">Temp: 21.2°C</span>
-            </div>
+        <div className="rounded-xl border border-slate-200 overflow-hidden grid grid-cols-1 md:grid-cols-12">
+          <div className="md:col-span-5 h-44 md:h-auto overflow-hidden bg-blue-100 relative">
+            <img
+              src={ASSETS.clientStoreWide}
+              alt="Al-Medix and Sons LTD Bida HQ"
+              className="w-full h-full object-cover"
+            />
+            <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded">
+              Al-Medix HQ · Bida
+            </span>
           </div>
-
-          {/* Clinical & Dispatch */}
-          <div className="rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="h-28 overflow-hidden bg-blue-100 relative">
-                <img
-                  src={ASSETS.clientDispensaryStock}
-                  alt="Al-Medix Bida HQ Clinical Suite"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                  Clinical &amp; Dispatch
-                </span>
-              </div>
-              <div className="p-3 text-xs space-y-1">
-                <p className="font-bold text-slate-900">Inec Road, Bida HQ</p>
-                <p className="text-[11px] text-slate-500">Clinical Compounding &amp; Dispatch</p>
-              </div>
+          <div className="md:col-span-7 p-4 sm:p-5 flex flex-col justify-between gap-4">
+            <div className="space-y-1.5">
+              <p className="font-bold text-slate-900 text-sm">Al-Medix and Sons LTD — Physical Dispensary</p>
+              <p className="text-xs text-slate-600">Poly Junction area, along Inec Road, Bida, Niger State</p>
+              <p className="text-[11px] text-slate-500">
+                Unified Walk-In Counter POS, Online Order Fulfillment, Clinical Counseling &amp; GDP Cold-Chain Storage
+              </p>
             </div>
-            <div className="p-3 pt-0 flex justify-between items-center text-[11px] border-t border-slate-100 mt-2">
-              <span className="text-emerald-600 font-semibold">● Active (Open 24/7)</span>
-              <span className="font-mono text-slate-500">Temp: 19.8°C</span>
-            </div>
-          </div>
-
-          {/* Cold Chain Shelves */}
-          <div className="rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
-            <div>
-              <div className="h-28 overflow-hidden bg-blue-100 relative">
-                <img
-                  src={ASSETS.clientPurpleShelves}
-                  alt="Central GDP Storage Shelves"
-                  className="w-full h-full object-cover"
-                />
-                <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                  GDP Cold Vault
-                </span>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-[11px]">
+              <div className="bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-100">
+                <p className="text-slate-500 text-[10px]">Status</p>
+                <p className="text-emerald-600 font-bold">● Open 24/7</p>
               </div>
-              <div className="p-3 text-xs space-y-1">
-                <p className="font-bold text-slate-900">Central Biologicals & Insulin Vault</p>
-                <p className="text-[11px] text-slate-500">Solar Backup Inverter Monitored</p>
+              <div className="bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-100">
+                <p className="text-slate-500 text-[10px]">Dispensary Ambient</p>
+                <p className="font-mono font-semibold text-slate-800">20.5°C</p>
               </div>
-            </div>
-            <div className="p-3 pt-0 flex justify-between items-center text-[11px] border-t border-slate-100 mt-2">
-              <span className="text-emerald-600 font-semibold">● Regulated 2°C–8°C</span>
-              <span className="font-mono text-emerald-700 font-bold">Sensors OK</span>
+              <div className="bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-100 col-span-2 sm:col-span-1">
+                <p className="text-slate-500 text-[10px]">Cold-Chain Vault</p>
+                <p className="font-mono font-semibold text-emerald-700">2°C–8°C OK</p>
+              </div>
             </div>
           </div>
         </div>
