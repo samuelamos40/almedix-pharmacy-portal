@@ -14,6 +14,13 @@ UPDATE orders
 SET sales_channel = 'online'
 WHERE sales_channel IS NULL;
 
+-- Allow deleting drugs without losing historical order_line_items
+ALTER TABLE order_line_items ALTER COLUMN drug_id DROP NOT NULL;
+ALTER TABLE order_line_items DROP CONSTRAINT IF EXISTS order_line_items_drug_id_fkey;
+ALTER TABLE order_line_items
+  ADD CONSTRAINT order_line_items_drug_id_fkey
+  FOREIGN KEY (drug_id) REFERENCES drugs(drug_id) ON DELETE SET NULL;
+
 -- ============================================================================
 -- 2. Power BI Reporting Views (Connect Power BI directly to these views!)
 -- ============================================================================

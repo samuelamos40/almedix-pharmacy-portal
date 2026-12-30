@@ -28,7 +28,8 @@ import {
   CreditCard,
   Truck,
   Sparkles,
-  X
+  X,
+  Menu
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePharmacy } from '../../context/PharmacyContext';
@@ -65,6 +66,15 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
 
   // Active Tab: 'order_meds' | 'orders' | 'upload_rx' | 'consultations' | 'track_order'
   const [activeTab, setActiveTab] = useState<'order_meds' | 'orders' | 'upload_rx' | 'consultations' | 'track_order'>('order_meds');
+  const [isMobileTabMenuOpen, setIsMobileTabMenuOpen] = useState(false);
+
+  const patientTabLabels: Record<'order_meds' | 'orders' | 'upload_rx' | 'consultations' | 'track_order', string> = {
+    order_meds: 'Order Medications Directly',
+    orders: 'My Orders & Refills',
+    upload_rx: 'Upload Doctor Prescription',
+    consultations: 'Doctor Consultations',
+    track_order: 'Track Order',
+  };
 
   // Profile editing states
   const [isEditingProfile, setIsEditingProfile] = useState(false);
@@ -648,8 +658,56 @@ export const PatientAccountPage: React.FC<PatientAccountPageProps> = ({
 
       {/* Main In-Dashboard Tabbed Workspace */}
       <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-        {/* Navigation Tabs */}
-        <div className="flex border-b border-slate-200 bg-slate-50 text-xs font-semibold overflow-x-auto scrollbar-none">
+        {/* Mobile Hamburger Tab Bar */}
+        <div className="md:hidden flex items-center justify-between px-4 py-3 bg-slate-50 border-b border-slate-200">
+          <span className="text-xs font-bold text-blue-950">{patientTabLabels[activeTab]}</span>
+          <button
+            type="button"
+            onClick={() => setIsMobileTabMenuOpen(prev => !prev)}
+            className="p-1.5 rounded-lg bg-white border border-slate-200 text-slate-700 hover:bg-blue-50 cursor-pointer"
+            aria-label={isMobileTabMenuOpen ? 'Close portal menu' : 'Open portal menu'}
+          >
+            {isMobileTabMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {isMobileTabMenuOpen && (
+          <div className="md:hidden bg-white border-b border-slate-200 px-3 py-2 flex flex-col gap-1 text-xs font-semibold">
+            {(
+              [
+                { id: 'order_meds', label: 'Order Medications Directly', icon: Pill },
+                { id: 'orders', label: 'My Orders & Refills', icon: Package },
+                { id: 'upload_rx', label: 'Upload Doctor Prescription', icon: UploadCloud },
+                { id: 'consultations', label: 'Doctor Consultations', icon: Calendar },
+                { id: 'track_order', label: 'Track Order', icon: Truck },
+              ] as const
+            ).map(tab => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setIsMobileTabMenuOpen(false);
+                  }}
+                  className={`px-3 py-2.5 rounded-lg flex items-center gap-2 text-left cursor-pointer ${
+                    isActive
+                      ? 'bg-blue-50 text-blue-950 font-bold'
+                      : 'text-slate-600 hover:bg-slate-50'
+                  }`}
+                >
+                  <Icon className="w-4 h-4 text-blue-700" />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Navigation Tabs (Desktop & Tablet) */}
+        <div className="hidden md:flex border-b border-slate-200 bg-slate-50 text-xs font-semibold overflow-x-auto scrollbar-none">
           <button
             onClick={() => setActiveTab('order_meds')}
             className={`py-3.5 px-5 flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${

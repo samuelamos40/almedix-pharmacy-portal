@@ -10,7 +10,9 @@ import {
   ArrowLeft, 
   ShieldCheck, 
   User, 
-  Building 
+  Building,
+  Menu,
+  X
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { usePharmacy } from '../../context/PharmacyContext';
@@ -43,12 +45,28 @@ export const StaffWorkstation: React.FC<StaffWorkstationProps> = ({
   const { user, logout } = useAuth();
   const { invoices, drugs, offlinePosQueueCount } = usePharmacy();
   const [activeTab, setActiveTab] = useState<WorkstationTab>('overview');
+  const [isMobileNavOpen, setIsMobileNavOpen] = useState(false);
 
   const [isNewDrugOpen, setIsNewDrugOpen] = useState(false);
   const [isNewInvoiceOpen, setIsNewInvoiceOpen] = useState(false);
 
   const overdueCount = invoices.filter(i => i.status === 'OVERDUE').length;
   const lowStockCount = drugs.filter(d => d.stockLevel <= d.minStockLevel).length;
+
+  const tabTitles: Record<WorkstationTab, string> = {
+    overview: 'Overview',
+    pos: 'Walk-In POS',
+    inventory: 'Dispensary Stockroom',
+    suppliers: 'Supplier Debt & Payables',
+    orders: 'Patient Orders & Dispensing',
+    consultations: 'Consultations Queue',
+    staff: 'Staff Management',
+  };
+
+  const selectMobileTab = (tab: WorkstationTab) => {
+    setActiveTab(tab);
+    setIsMobileNavOpen(false);
+  };
 
   return (
     <div className="min-h-screen bg-slate-100 flex flex-col font-sans text-slate-800">
@@ -96,8 +114,132 @@ export const StaffWorkstation: React.FC<StaffWorkstationProps> = ({
           </div>
         </div>
 
-        {/* Workstation Navigation Tabs */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 overflow-x-auto text-xs font-semibold border-t border-blue-900/60 pt-1 pb-1">
+        {/* Mobile Workstation Hamburger Bar */}
+        <div className="lg:hidden border-t border-blue-900/60 px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs font-bold text-white">
+            <span>{tabTitles[activeTab]}</span>
+            {offlinePosQueueCount > 0 && (
+              <span className="px-1.5 py-0.5 bg-amber-500 text-white rounded text-[10px]">
+                {offlinePosQueueCount} Pending
+              </span>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setIsMobileNavOpen(prev => !prev)}
+            className="p-1.5 rounded-lg bg-blue-900 hover:bg-blue-800 text-blue-100 cursor-pointer"
+            aria-label={isMobileNavOpen ? 'Close workstation menu' : 'Open workstation menu'}
+          >
+            {isMobileNavOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+          </button>
+        </div>
+
+        {/* Mobile Workstation Dropdown */}
+        {isMobileNavOpen && (
+          <div className="lg:hidden bg-blue-900 border-t border-blue-800 px-4 py-3 flex flex-col gap-1 text-xs font-semibold">
+            <button
+              onClick={() => selectMobileTab('overview')}
+              className={`px-3 py-2 rounded-lg text-left flex items-center gap-2 cursor-pointer ${
+                activeTab === 'overview' ? 'bg-white text-blue-950 font-bold' : 'text-blue-100 hover:bg-blue-800'
+              }`}
+            >
+              <Layers className="w-3.5 h-3.5" />
+              <span>Overview</span>
+            </button>
+
+            {(user?.role === 'admin' || user?.role === 'pharmacist') && (
+              <button
+                onClick={() => selectMobileTab('pos')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center justify-between cursor-pointer ${
+                  activeTab === 'pos' ? 'bg-white text-blue-950 font-bold' : 'text-emerald-300 hover:bg-blue-800'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Walk-In POS</span>
+                </span>
+                {offlinePosQueueCount > 0 && (
+                  <span className="px-1.5 py-0.5 bg-amber-500 text-white rounded text-[10px] font-bold">
+                    {offlinePosQueueCount} Pending
+                  </span>
+                )}
+              </button>
+            )}
+
+            {(user?.role === 'admin' || user?.role === 'pharmacist') && (
+              <button
+                onClick={() => selectMobileTab('inventory')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center justify-between cursor-pointer ${
+                  activeTab === 'inventory' ? 'bg-white text-blue-950 font-bold' : 'text-blue-100 hover:bg-blue-800'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <Package className="w-3.5 h-3.5" />
+                  <span>Dispensary Stockroom</span>
+                </span>
+                {lowStockCount > 0 && <span className="w-2 h-2 rounded-full bg-amber-400" />}
+              </button>
+            )}
+
+            {user?.role === 'admin' && (
+              <button
+                onClick={() => selectMobileTab('suppliers')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center justify-between cursor-pointer ${
+                  activeTab === 'suppliers' ? 'bg-white text-blue-950 font-bold' : 'text-blue-100 hover:bg-blue-800'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <CreditCard className="w-3.5 h-3.5" />
+                  <span>Supplier Debt & Payables</span>
+                </span>
+                {overdueCount > 0 && (
+                  <span className="px-1.5 py-0.5 bg-rose-500 text-white rounded text-[10px] font-bold">
+                    {overdueCount} Overdue
+                  </span>
+                )}
+              </button>
+            )}
+
+            {(user?.role === 'admin' || user?.role === 'pharmacist') && (
+              <button
+                onClick={() => selectMobileTab('orders')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'orders' ? 'bg-white text-blue-950 font-bold' : 'text-blue-100 hover:bg-blue-800'
+                }`}
+              >
+                <ShoppingBag className="w-3.5 h-3.5" />
+                <span>Patient Orders & Dispensing</span>
+              </button>
+            )}
+
+            {(user?.role === 'admin' || user?.role === 'pharmacist') && (
+              <button
+                onClick={() => selectMobileTab('consultations')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'consultations' ? 'bg-white text-blue-950 font-bold' : 'text-blue-100 hover:bg-blue-800'
+                }`}
+              >
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Consultations Queue</span>
+              </button>
+            )}
+
+            {user?.role === 'admin' && (
+              <button
+                onClick={() => selectMobileTab('staff')}
+                className={`px-3 py-2 rounded-lg text-left flex items-center gap-2 cursor-pointer ${
+                  activeTab === 'staff' ? 'bg-white text-blue-950 font-bold' : 'text-purple-200 hover:bg-blue-800'
+                }`}
+              >
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Staff Management</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        {/* Workstation Navigation Tabs (Desktop) */}
+        <div className="hidden lg:flex max-w-7xl w-full mx-auto px-4 sm:px-6 items-center gap-1 overflow-x-auto text-xs font-semibold border-t border-blue-900/60 pt-1 pb-1">
           <button
             onClick={() => setActiveTab('overview')}
             className={`px-3 py-2 rounded-t-lg transition-colors cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
