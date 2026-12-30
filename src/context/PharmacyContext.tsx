@@ -679,7 +679,21 @@ export const PharmacyProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   const deleteDrug = async (id: string): Promise<void> => {
-    await supabase.from('drugs').delete().eq('drug_id', id);
+    let { error } = await supabase.from('drugs').delete().eq('drug_id', id);
+
+    // If referenced by past order_line_items, unlink drug_id (preserving order history) and retry
+    if (error && (error.code === '23503' || /foreign key|violates/i.test(error.message || ''))) {
+      await supabase.from('order_line_items').update({ drug_id: null }).eq('drug_id', id);
+      const retry = await supabase.from('drugs').delete().eq('drug_id', id);
+      error = retry.error;
+    }
+
+    if (error) {
+      console.error('Delete Drug Error:', error);
+      alert(`Could not delete this medicine: ${error.message}`);
+      return;
+    }
+
     await queryClient.invalidateQueries();
   };
 
