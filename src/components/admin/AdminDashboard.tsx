@@ -343,67 +343,67 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       </div>
 
-      {/* Physical Dispensary Branch Status & Cold-Chain Monitoring */}
+      {/* Physical Dispensary HQ Status & Cold-Chain Monitoring */}
       <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
           <div>
             <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
               <Building className="w-4 h-4 text-blue-700" />
-              <span>Physical Dispensary Branches & Environmental Sensors</span>
+              <span>Al-Medix HQ Dispensary &amp; Storage Zones</span>
             </h3>
-            <p className="text-[11px] text-slate-500">Live operational sync between Lekki Flagship, Ikeja Hub and Central Storage</p>
+            <p className="text-[11px] text-slate-500">Poly Junction area, along Inec Road, Bida, Niger State (Open 24/7)</p>
           </div>
           <span className="text-[11px] text-emerald-700 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 flex items-center gap-1 self-start sm:self-auto">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span>All 3 Dispensary Hubs Connected & Synchronized</span>
+            <span>Bida HQ Connected &amp; Synchronized</span>
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {/* Lekki */}
+          {/* Main Counter & Retail */}
           <div className="rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
             <div>
               <div className="h-28 overflow-hidden bg-blue-100 relative">
                 <img
                   src={ASSETS.clientStoreWide}
-                  alt="Lekki Flagship Dispensary"
+                  alt="Al-Medix Bida HQ Main Dispensary"
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                  Lekki Flagship
+                  Main Dispensary
                 </span>
               </div>
               <div className="p-3 text-xs space-y-1">
-                <p className="font-bold text-slate-900">Poly Junction, Bida</p>
-                <p className="text-[11px] text-slate-500">Dispensary, Retail & Consultation</p>
+                <p className="font-bold text-slate-900">Poly Junction, Bida HQ</p>
+                <p className="text-[11px] text-slate-500">Walk-In POS, Retail &amp; Consultation</p>
               </div>
             </div>
             <div className="p-3 pt-0 flex justify-between items-center text-[11px] border-t border-slate-100 mt-2">
-              <span className="text-emerald-600 font-semibold">● Active (Open)</span>
+              <span className="text-emerald-600 font-semibold">● Active (Open 24/7)</span>
               <span className="font-mono text-slate-500">Temp: 21.2°C</span>
             </div>
           </div>
 
-          {/* Ikeja */}
+          {/* Clinical & Dispatch */}
           <div className="rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between">
             <div>
               <div className="h-28 overflow-hidden bg-blue-100 relative">
                 <img
                   src={ASSETS.clientDispensaryStock}
-                  alt="Ikeja Central Dispensary Hub"
+                  alt="Al-Medix Bida HQ Clinical Suite"
                   className="w-full h-full object-cover"
                 />
                 <span className="absolute bottom-2 left-2 bg-blue-900/90 text-white text-[10px] font-bold px-2 py-0.5 rounded">
-                  Ikeja Central
+                  Clinical &amp; Dispatch
                 </span>
               </div>
               <div className="p-3 text-xs space-y-1">
-                <p className="font-bold text-slate-900">Inec Road, Niger State</p>
-                <p className="text-[11px] text-slate-500">Clinical Compounding & Dispatch</p>
+                <p className="font-bold text-slate-900">Inec Road, Bida HQ</p>
+                <p className="text-[11px] text-slate-500">Clinical Compounding &amp; Dispatch</p>
               </div>
             </div>
             <div className="p-3 pt-0 flex justify-between items-center text-[11px] border-t border-slate-100 mt-2">
-              <span className="text-emerald-600 font-semibold">● Active (Open)</span>
+              <span className="text-emerald-600 font-semibold">● Active (Open 24/7)</span>
               <span className="font-mono text-slate-500">Temp: 19.8°C</span>
             </div>
           </div>

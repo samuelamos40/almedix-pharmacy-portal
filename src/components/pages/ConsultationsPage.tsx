@@ -138,7 +138,7 @@ export const ConsultationsPage: React.FC<ConsultationsPageProps> = ({
           <div className="bg-white p-5 rounded-xl border border-slate-100 shadow-sm space-y-2">
             <Building className="w-6 h-6 text-blue-600 mx-auto" />
             <p className="font-medium text-slate-900 text-sm">In-Clinic Physical</p>
-            <p className="text-xs text-slate-500">Visit our Lekki or Ikeja centers</p>
+            <p className="text-xs text-slate-500">Visit our Bida HQ dispensary</p>
           </div>
         </div>
 
@@ -150,7 +150,7 @@ export const ConsultationsPage: React.FC<ConsultationsPageProps> = ({
         </button>
       </div>
 
-      {/* In-Clinic Physical Centers */}
+      {/* In-Clinic Physical Center */}
       <div className="bg-white rounded-2xl border border-slate-200 p-8 sm:p-10 shadow-sm">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-6 space-y-4">
@@ -159,7 +159,7 @@ export const ConsultationsPage: React.FC<ConsultationsPageProps> = ({
               Prefer An In-Person Clinical Visit?
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed">
-              Our clinical consultation suites at Lekki Phase 1 and Ikeja GRA offer on-site diagnostic vital checks (Blood Pressure, Blood Glucose, BMI), private counseling, and immediate dispensary dispensing under one roof.
+              Our clinical consultation suite at Poly Junction area, along Inec Road, Bida, Niger State offers on-site diagnostic vital checks (Blood Pressure, Blood Glucose, BMI), private counseling, and immediate dispensary dispensing under one roof.
             </p>
             <div className="flex flex-col gap-3 pt-2 text-sm text-slate-700">
               <div className="flex items-center gap-2">
